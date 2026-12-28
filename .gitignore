@@ -1,0 +1,10 @@
+data/
+veri.enc
+panel/veri.js
+panel/arsiv.js
+panel/veri.enc.json
+__pycache__/
+*.log
+*.apk
+.env*
+DURUM.md
