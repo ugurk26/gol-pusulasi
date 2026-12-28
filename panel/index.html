@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d55">
+<meta name="referrer" content="no-referrer">
+<title>Gol Pusulası</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b5d55'/%3E%3Cpath d='M16 4l4 12h-8z' fill='%23f59331'/%3E%3Cpath d='M16 28l4-12h-8z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--zemin:#e9f1ee;--kart:#fff;--mur:#12312c;--soluk:#56716b;--cizgi:#d3e0dc;--ana:#0b5d55;--ana2:#0f8f7c;--turuncu:#f08a1f;--turuncu-k:#a85500;--ev:#0f8f7c;--x:#d9a514;--dep:#3a5fd0;--iyi:#0b7a4b;--kotu:#b5421c;
+--rakam:Bahnschrift,"DIN Alternate","Arial Narrow",sans-serif;--g:0 1px 2px rgba(18,49,44,.06),0 8px 24px rgba(18,49,44,.07)}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable;color-scheme:light}
+body{margin:0;background:var(--zemin);color:var(--mur);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.yan{position:fixed;inset:0 auto 0 0;width:224px;padding:22px 14px;color:#dff3ee;display:flex;flex-direction:column;gap:4px;
+background:radial-gradient(120% 60% at 0 100%,#12806f 0,transparent 60%),linear-gradient(170deg,#0a4a45,#0b5d55 55%,#0a4540);overflow:hidden}
+.yan>svg.harita{position:absolute;inset:auto -60px -40px auto;width:340px;opacity:.16;pointer-events:none}
+.marka{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--rakam);color:#fff;padding:0 8px 20px}
+.marka svg{width:36px;height:36px;flex:none}
+.yan button{position:relative;border:0;background:none;color:inherit;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:600}
+.yan button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.yan button:hover{background:rgba(255,255,255,.09)}
+.yan button.acik{background:#fff;color:var(--ana)}
+.yan .say{margin-left:auto;background:var(--turuncu);color:#2b1600;border-radius:9px;padding:0 7px;font:700 13px/19px var(--rakam)}
+.yan .taze{margin-top:auto;position:relative;font-size:12.5px;padding:0 10px;color:#b9ddd5}
+main{margin-left:224px;padding:28px clamp(16px,3vw,44px) 60px;max-width:1320px}
+h1{font:700 32px/1.1 var(--rakam);margin:0 0 4px}
+h2{font:700 19px/1.2 var(--rakam);margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}
+.alt{color:var(--soluk);margin-bottom:22px;max-width:70ch}
+.kart{background:var(--kart);border-radius:16px;box-shadow:var(--g);padding:20px;margin-bottom:18px;min-width:0}
+.izgara{display:grid;gap:18px;margin-bottom:18px}.izgara>.kart{margin:0}
+.iki{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.uyari{background:#fff3df;color:#6b3a00;border-radius:12px;padding:11px 15px;margin-bottom:18px}
+.kahraman{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:center;color:#fff;border-radius:22px;padding:28px 30px;margin-bottom:22px;position:relative;overflow:hidden;
+background:radial-gradient(80% 120% at 100% 0,#17a08a 0,transparent 60%),linear-gradient(115deg,#0a4540,#0b5d55 60%,#0e776a)}
+.kahraman>svg.harita{position:absolute;right:-90px;top:-70px;width:560px;opacity:.13}
+.kahraman>div{position:relative;min-width:0}
+.kahraman h2{font-size:15px;color:#bfe6dd;margin-bottom:6px}
+.kahraman .mac{font:700 clamp(23px,2.7vw,34px)/1.12 var(--rakam);margin:0 0 4px}
+.kahraman .ne{display:inline-block;background:var(--turuncu);color:#2b1600;font:700 21px/1 var(--rakam);padding:9px 15px;border-radius:10px;margin:14px 0 12px}
+.kahraman .kucuk{color:#cfeae4}
+.btn{border:0;border-radius:10px;padding:10px 17px;font-weight:650;background:var(--ana);color:#fff}
+.btn:hover{background:var(--ana2)}
+.btn.ikinci{background:#e2eeea;color:var(--ana)}
+.btn.ikinci:hover{background:#d2e4de}
+.kahraman .btn{background:#fff;color:var(--ana)}
+.btn:disabled{opacity:.45;cursor:default}
+.gun{font:700 17px/1 var(--rakam);margin:22px 0 10px;color:var(--ana)}
+.liste{background:var(--kart);border-radius:16px;box-shadow:var(--g);overflow:hidden}
+.satir{display:grid;grid-template-columns:54px minmax(0,1fr) 190px 176px 18px;gap:16px;align-items:center;width:100%;border:0;border-top:1px solid var(--cizgi);background:none;text-align:left;padding:12px 18px}
+.satir:first-child{border-top:0}
+.satir:hover{background:#f3f9f7}
+.saat{font:700 18px/1 var(--rakam)}
+.takimlar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.takimlar small,.kucuk{color:var(--soluk);font-size:13px}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:2px}
+.bar i{display:block}
+.uc{display:flex;justify-content:space-between;font:600 13.5px/1.5 var(--rakam)}
+.oner{font-weight:650;font-size:14px}
+.oner span{font:700 15px var(--rakam);color:var(--iyi)}
+.suz{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:6px}
+label.al{display:grid;gap:4px;font-size:13px;color:var(--soluk);font-weight:600}
+select,input[type=number]{border:1px solid #b9cdc7;border-radius:9px;background:#fff;padding:8px 10px;color:var(--mur);min-width:0}
+input[type=range]{accent-color:var(--turuncu);width:150px}
+.cip{border:1px solid #b9cdc7;background:#fff;border-radius:18px;padding:6px 13px;font-size:14px}
+.cip.acik{background:var(--ana);border-color:var(--ana);color:#fff}
+.cipler{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(620px,100vw);height:100dvh;max-height:none;max-width:none;background:var(--zemin);color:var(--mur);box-shadow:-20px 0 60px rgba(9,40,36,.3)}
+dialog::backdrop{background:rgba(9,40,36,.5)}
+.cek{padding:20px 22px 110px}
+.kapat{position:sticky;top:12px;float:right;z-index:3;border:0;background:#fff;box-shadow:var(--g);border-radius:50%;width:40px;height:40px;font-size:19px}
+.pzr,.pzb{display:grid;grid-template-columns:minmax(0,1fr) 58px 72px 62px 62px;gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:7px 9px;border-radius:9px}
+.pzb{font-size:12.5px;color:var(--soluk);font-weight:600;text-align:right;padding:0 9px 4px}.pzb span:first-child{text-align:left}
+.pzr .io{font:700 16px var(--rakam);text-align:right}
+.pzr:hover{background:#f0f7f5}
+.pzr.sec{background:#fdeacd}
+.pzr b{font:700 16px var(--rakam);text-align:right}
+.pzr em{font:600 14px var(--rakam);color:var(--soluk);text-align:right}
+.altcubuk{position:fixed;right:0;bottom:0;width:min(620px,100vw);background:#fff;box-shadow:0 -8px 26px rgba(9,40,36,.14);padding:13px 22px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.skor{display:grid;grid-template-columns:24px repeat(6,1fr);gap:3px;font:600 13px var(--rakam);text-align:center}
+.skor div{padding:8px 0;border-radius:6px}
+.son{display:flex;gap:4px;flex-wrap:wrap}
+.son span{border-radius:6px;padding:3px 8px;font:700 13px var(--rakam);color:#fff}
+.kayik{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font-size:13px;color:var(--soluk);font-weight:600;text-align:right;padding:6px 9px;white-space:nowrap}
+td{padding:8px 9px;border-top:1px solid var(--cizgi);text-align:right;font-family:var(--rakam);font-size:15.5px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-family:"Segoe UI",sans-serif;font-size:14.5px}
+.iyi{color:var(--iyi)}.kotu{color:var(--kotu)}
+.buyuk{font:700 46px/1 var(--rakam)}
+.olcu{display:flex;flex-wrap:wrap;gap:12px 38px;margin:4px 0 14px}
+.olcu div{font-size:13.5px;color:var(--soluk)}
+.olcu b{display:block;font:700 30px/1.1 var(--rakam);color:var(--mur)}
+.bos{padding:30px;text-align:center;color:var(--soluk)}
+.ayak{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--cizgi)}
+.bag{border:0;background:none;padding:0;font-weight:650;text-align:left;white-space:normal;color:var(--ana);text-decoration:underline;text-underline-offset:3px}
+.sil{border:0;background:none;color:var(--soluk);font-size:18px;height:34px;border-radius:8px}
+.sil:hover{background:#f1e4de;color:var(--kotu)}
+.bileti{border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.bileti header{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px;font-weight:650}
+.etk{border-radius:7px;padding:1px 9px;font-size:13px;font-weight:650;background:#e6eeeb}
+.etk.t{background:#d3f0e0;color:#07603a}.etk.y{background:#fbe0d4;color:#8d2f0f}
+.ajanlar{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-bottom:24px}
+.ajan{background:var(--kart);border-radius:16px;box-shadow:var(--g);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ajan header{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:start}
+.ajan header>svg{width:46px;height:46px;padding:10px;border-radius:13px;background:var(--ana);color:#fff;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ajan h2{margin:0 0 2px}
+.ajan .para{font:700 18px/1.2 var(--rakam);text-align:right;white-space:nowrap}
+.ajan ul{list-style:none;margin:0;padding:0}
+.ajan li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--cizgi)}
+.ajan li b.o{font:700 17px var(--rakam)}
+.ajan footer{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--cizgi);padding-top:12px}
+.ajan .btn{white-space:nowrap}
+.haber{list-style:none;margin:0;padding:0}
+.haber li{padding:11px 0;border-top:1px solid var(--cizgi);overflow-wrap:anywhere}
+.haber li:first-child{border-top:0}
+.haber a{color:inherit;font-weight:600}
+.konu{display:inline-block;font-size:12.5px;font-weight:700;border-radius:7px;padding:2px 8px;margin-right:6px;background:#e6efec;color:#12312c}
+.konu.uy{background:#fbe3d6;color:#8a2f12}.konu.iy{background:#d9f0e4;color:#0c5a40}
+.ajan .pas{color:var(--soluk);border-top:1px solid var(--cizgi);padding-top:12px;margin:0}
+svg text{font-family:var(--rakam)}
+@media(max-width:1080px){.satir{grid-template-columns:50px minmax(0,1fr) 150px 16px}.satir .oner{grid-column:2/4;grid-row:2;margin-top:-6px}.satir .ok{grid-column:4;grid-row:1}}
+@media(max-width:820px){
+.yan{inset:auto 0 0 0;width:auto;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around;gap:0}
+.marka,.yan .taze,.yan>svg.harita{display:none}
+.yan button{flex-direction:column;gap:2px;font-size:11px;padding:6px 1px;flex:1;min-width:0}
+.yan .say{position:absolute;top:1px;right:10%}
+main{margin:0;padding:20px 14px 100px}
+.kahraman{grid-template-columns:1fr;padding:22px 18px}
+.satir{grid-template-columns:46px minmax(0,1fr) 14px;gap:8px 10px;padding:12px 14px}
+.satir .den{grid-column:2;grid-row:2}.satir .oner{grid-column:2;grid-row:3;margin:0}.satir .ok{grid-column:3;grid-row:1}
+.kart{padding:16px 14px}
+.pzr,.pzb{grid-template-columns:minmax(0,1fr) 40px 56px 46px 46px;gap:5px}.pzr{padding:8px 4px}.pzb{padding:0 4px 4px;font-size:12px}
+.cek{padding:16px 14px 120px}}
+@media(prefers-reduced-motion:no-preference){.igne{animation:don .9s cubic-bezier(.3,1.5,.5,1) both}@keyframes don{from{transform:rotate(0)}}}
+</style>
+</head>
+<body>
+<nav class="yan" id="yan"></nav>
+<main id="ana"></main>
+<dialog id="cek" aria-label="Maç ayrıntısı"></dialog>
+<script type="text/plain" id="kod">
+'use strict';
+const V=window.VERI,A=window.ARSIV,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const yz=p=>'%'+Math.round(p*100),sy=(x,n=2)=>x.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}),tl=x=>Math.round(x).toLocaleString('tr-TR')+' TL';
+const IST={timeZone:'Europe/Istanbul'},gunK=t=>new Date(t).toLocaleDateString('sv-SE',IST),saat=t=>new Date(t).toLocaleTimeString('tr-TR',{...IST,hour:'2-digit',minute:'2-digit'}),gunA=t=>new Date(t).toLocaleDateString('tr-TR',{...IST,weekday:'long',day:'numeric',month:'long'}),kisa=t=>new Date(t).toLocaleDateString('tr-TR',{...IST,day:'numeric',month:'short'});
+const enaz=p=>1.03/p; /* adil oran + %3 pay */
+/* karar ihtimali: Pinnacle varsa o (bizden isabetli), yoksa kendi tahminimiz */
+const kp=(m,k)=>m.pp?.[k]??m.p[k],io=(m,k)=>m.io?.[k],iyiO=(m,k)=>io(m,k)>=enaz(kp(m,k));
+/* ---- skor tablosu: motor.py ile ayni hesap ---- */
+const N=11;
+/* Pinnacle orani varsa skor tablosu ondan kurulur (652 macta bizimkinden isabetli), yoksa kendi beklentimizden */
+const skg=m=>m.pl||[m.lh,m.la,m.rho];
+function matris(m){if(m._M)return m._M;const po=(l)=>{let a=[Math.exp(-l)];for(let i=1;i<N;i++)a.push(a[i-1]*l/i);return a},G=skg(m),h=po(G[0]),a=po(G[1]),r=G[2];let M=h.map(x=>a.map(y=>x*y)),t=0;
+M[0][0]*=1-G[0]*G[1]*r;M[0][1]*=1+G[0]*r;M[1][0]*=1+G[1]*r;M[1][1]*=1-r;for(const s of M)for(const x of s)t+=x;return m._M=M.map(s=>s.map(x=>x/t))}
+const KOS={'1':(i,j)=>i>j,X:(i,j)=>i===j,'2':(i,j)=>i<j,'1X':(i,j)=>i>=j,'12':(i,j)=>i!==j,X2:(i,j)=>i<=j,U15:(i,j)=>i+j>1,A15:(i,j)=>i+j<2,U25:(i,j)=>i+j>2,A25:(i,j)=>i+j<3,U35:(i,j)=>i+j>3,A35:(i,j)=>i+j<4,KGV:(i,j)=>i>0&&j>0,KGY:(i,j)=>!i||!j};
+const SIRA=['1','X','2','1X','12','X2','U15','A15','U25','A25','U35','A35','KGV','KGY','K85U','K85A','K95U','K95A','K105U','K105A'];
+const korner=k=>k[0]==='K'&&k.length>3,KC={K85:8.5,K95:9.5,K105:10.5};
+const tuttu=(k,h,a,c)=>korner(k)?(c==null?null:(c>KC[k.slice(0,-1)])===(k.slice(-1)==='U')):KOS[k](h,a);
+function birlikte(m,ks){if(ks.length===1)return kp(m,ks[0]);let g=ks.filter(k=>!korner(k)),t=0,ko=1,a=null,u=null;for(const k of ks.filter(korner)){const c=KC[k.slice(0,-1)];if(k.slice(-1)==='U')a=a===null?c:Math.max(a,c);else u=u===null?c:Math.min(u,c)}
+const us=c=>m.p['K'+c*10+'U'];if(a!==null||u!==null)ko=Math.max(0,(a===null?1:us(a))-(u===null?0:us(u)));if(!g.length)return ko;const M=matris(m);for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(g.every(k=>KOS[k](i,j)))t+=M[i][j];return t*ko}
+/* ---- yerel kayit ---- */
+const DEPO='gol-pusulasi-1';let S={kasa:1000,sepet:[],bilet:[],tarif:[]};try{S={...S,...JSON.parse(localStorage.getItem(DEPO)||'{}')}}catch(e){}
+const sakla=()=>{try{localStorage.setItem(DEPO,JSON.stringify(S))}catch(e){}};
+const mac=Object.fromEntries(V.mac.map(m=>[m.id,m])),baslamadi=m=>new Date(m.t)>new Date();
+S.sepet=S.sepet.filter(x=>mac[x.id]&&baslamadi(mac[x.id]));
+function biletDurum(b){let o=1,ac=false;for(const a of b.s){const r=V.sonuc[a.id];if(!r){ac=true;continue}if(r==='iptal')continue;const t=tuttu(a.k,...r);if(t===null)continue;if(!t)return{d:'y',net:-b.tutar};o*=a.o}return ac?{d:'a',net:0}:{d:'t',net:b.tutar*o-b.tutar}}
+const kasaSimdi=()=>S.bilet.reduce((t,b)=>{const d=biletDurum(b);return t+(d.d==='a'?-b.tutar:d.net)},S.kasa);
+/* ---- cizimler ---- */
+const HARITA='<svg class="harita" viewBox="0 0 400 400" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M200 40c70-10 150 40 150 130s-60 180-160 180S40 280 50 190 130 50 200 40z"/><path d="M200 75c55-8 115 32 118 98s-50 140-128 140S72 260 82 192 145 83 200 75z"/><path d="M202 112c40-6 80 24 82 66s-36 98-92 98-86-36-80-82 50-76 90-82z"/><path d="M204 148c26-4 48 14 49 38s-22 58-56 58-52-20-48-48 29-44 55-48z"/></svg>';
+function kadran(p,koyu){const c=140,r=112,yay=(a,b,renk)=>{const n=q=>[c-r*Math.cos(q*Math.PI),c-r*Math.sin(q*Math.PI)],[x,y]=n(a),[z,w]=n(b);return`<path d="M${x} ${y}A${r} ${r} 0 0 1 ${z} ${w}" stroke="${renk}" stroke-width="20" fill="none"/>`};
+const a=p['1'],b=a+p.X,g=.004,aci=(p['2']-a)*90,yr=koyu?'#fff':'#12312c',et=(q,t,v)=>{const x=c-(r+0)*Math.cos(q*Math.PI),y=c-(r+0)*Math.sin(q*Math.PI);return`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke">${v}</text>`};
+return`<svg viewBox="0 0 280 172" width="100%" style="max-width:350px;display:block;margin:auto" role="img" aria-label="Ev sahibi ${yz(a)}, beraberlik ${yz(p.X)}, deplasman ${yz(p['2'])}">${yay(0,a-g,'var(--ev)')}${yay(a+g,b-g,'var(--x)')}${yay(b+g,1,'var(--dep)')}
+${koyu?`<path d="M${c-r-12} ${c}A${r+12} ${r+12} 0 0 1 ${c+r+12} ${c}" stroke="rgba(255,255,255,.35)" fill="none"/>`:''}${et(a/2,'1',yz(a))}${et(a+p.X/2,'X',yz(p.X))}${et(b+p['2']/2,'2',yz(p['2']))}
+<g class="igne" style="transform-origin:${c}px ${c}px;transform:rotate(${aci}deg)"><path d="M${c} ${c-84}l9 84h-18z" fill="var(--turuncu)"/></g><circle cx="${c}" cy="${c}" r="11" fill="${yr}"/><circle cx="${c}" cy="${c}" r="4" fill="var(--turuncu)"/>
+<text x="26" y="165" font-size="14" fill="${yr}" text-anchor="middle">Ev</text><text x="${c}" y="168" font-size="14" fill="${yr}" text-anchor="middle">Beraberlik</text><text x="252" y="165" font-size="14" fill="${yr}" text-anchor="middle">Dep.</text></svg>`}
+const bar=p=>`<div class="bar"><i style="width:${p['1']*100}%;background:var(--ev)"></i><i style="width:${p.X*100}%;background:var(--x)"></i><i style="width:${p['2']*100}%;background:var(--dep)"></i></div><div class="uc"><span>${yz(p['1'])}</span><span>${yz(p.X)}</span><span>${yz(p['2'])}</span></div>`;
+/* bir mac icin one cikan secim: adil orani en az 1,15 olan en yuksek ihtimal */
+const onc=m=>Object.entries(m.p).filter(([,p])=>p<=.87).sort((a,b)=>b[1]-a[1])[0];
+const satir=(m,k)=>{const[s,p]=k?[k,m.p[k]]:onc(m);return`<button class="satir" data-mac="${esc(m.id)}"><span class="saat">${saat(m.t)}</span><span class="takimlar"><b>${esc(m.e)} – ${esc(m.d)}</b><small>${esc(V.lig[m.l])}</small></span><span class="den">${bar(m.p)}</span><span class="oner">${esc(V.sec[s][1])} <span>${yz(p)}</span>${io(m,s)?`<small style="display:block;font-weight:400;color:var(--soluk)">iddaa ${sy(io(m,s))}</small>`:""}</span><span class="ok" aria-hidden="true">›</span></button>`};
+const gunler=ms=>{const g={};ms.forEach(m=>(g[gunK(m.t)]??=[]).push(m));return Object.values(g).map(x=>`<div class="gun">${gunA(x[0].t)}</div><div class="liste">${x.map(m=>satir(m)).join('')}</div>`).join('')};
+/* ---- sayfalar ---- */
+const SAY={};
+SAY.bugun=()=>{const bg=gunK(Date.now()),ms=V.mac.filter(baslamadi),y=V.yon.find(x=>x.gun===bg),b=ms.filter(m=>gunK(m.t)===bg),m=y&&mac[y.id],ilk=ms[0]&&ms.filter(x=>gunK(x.t)===gunK(ms[0].t));
+let h;if(y){const r=V.sonuc[y.id],s=r&&r!=='iptal'?tuttu(y.k,...r):null;
+h=`<section class="kahraman">${HARITA}<div><h2>Günün yönü</h2><p class="mac">${esc(y.ev)} – ${esc(y.dep)}</p><div class="kucuk">${esc(V.lig[y.lig])}, ${saat(y.t)}</div><div class="ne">${esc(V.sec[y.k][1])}</div><p>Bu seçimin tutma ihtimali <b>${yz(y.p)}</b>. Yani böyle 10 maçın yaklaşık ${Math.round(y.p*10)} tanesinde tutar.<br>${m&&io(m,y.k)?`iddaa oranı <b>${sy(io(m,y.k))}</b>, değmesi için en az <b>${sy(enaz(kp(m,y.k)))}</b> olmalıydı. ${iyiO(m,y.k)?'Oran yeterli.':'Oran düşük: tutma ihtimali yüksek ama kazancı riskine değmiyor.'}`:`iddaa oranı <b>${sy(enaz(m?kp(m,y.k):y.p))}</b> altındaysa bu riske değmez.`}</p>${s===null?(m&&baslamadi(m)?`<button class="btn" data-mac="${esc(y.id)}">Maçı incele</button>`:'<b>Sonuç bekleniyor</b>'):`<b>Maç ${r[0]}-${r[1]} bitti, seçim ${s?'tuttu':'tutmadı'}.</b>`}</div><div>${m||V.kilit[y.id]?kadran((m||V.kilit[y.id]).p,1):''}</div></section>`}
+else h=`<section class="kahraman">${HARITA}<div><h2>Günün yönü</h2><p class="mac">Bugün net bir yön yok</p><p class="kucuk">${b.length?'Bugünkü maçların hiçbirinde ihtimali %80 ve üstü, oranı da anlamlı bir seçim yok. Oynamamak da bir karardır.':'Takip edilen liglerde bugün maç görünmüyor.'}</p></div><div></div></section>`;
+return`<h1>${gunA(Date.now())}</h1><p class="alt">Pusula iğnesi hangi takıma dönükse o taraf ağır basıyor. İğne ortadaysa maç dengeli.</p>${h}${b.length?`<h2>Bugünün maçları</h2><div class="liste">${b.map(x=>satir(x)).join('')}</div>`:ilk?`<h2>Sıradaki maçlar</h2>${gunler(ilk)}`:'<div class="kart bos">Yaklaşan maç yok.</div>'}${(n=>n?`<section class="kart" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div><h2 style="margin-bottom:4px">Ajanlar bugün ${n} kupon verdi</h2><span class="kucuk">Her ajan farklı yöntemle, sanal parayla yarışıyor.</span></div><button class="btn" data-git="ajanlar">Kuponlara bak</button></section>`:'')(AJ.kupon.filter(x=>x.gun===bg).length)}${oranKutu()}`};
+let ligS='';
+/* iddaa oranlarinin genel durumu */
+function oranKutu(){const L=[];V.mac.filter(baslamadi).forEach(m=>{for(const k in m.io||{})if(m.pp?.[k])L.push([m,k,m.io[k]*m.pp[k]])});if(!L.length)return`<div class="kart"><h2>iddaa oranları</h2><p>${V.oran?.hata?esc(V.oran.hata)+'. ':''}Şu an elimizde yaklaşan maçlar için iddaa oranı yok. Kuponum bölümünde elle yazabilirsin.</p></div>`;
+const d=L.filter(x=>x[2]>1).length,s=L.filter(x=>x[0].pp[x[1]]>=.5).sort((a,b)=>b[2]-a[2]).slice(0,6);return`<section class="kart" style="margin-top:22px"><h2>iddaa oranları ne diyor?</h2><p>${V.oran.mac} maçta ${L.length} oranı Pinnacle’ın ihtimalleriyle karşılaştırdım. Değerinden yüksek verilen oran: <b>${d}</b>.${d?' Bunlar yanlış ya da eski oran olabilir, iddaa.com’dan kontrol et.':' Yani şu an iddaa’da matematiksel olarak avantajlı bir bahis görünmüyor.'}</p>
+<h3>Tutma ihtimali %50 üstü seçimlerde en az kaybettirenler</h3><div class="kayik"><table><tr><th>Maç ve seçim</th><th>İhtimal</th><th>iddaa</th><th>100 TL’nin ortalama karşılığı</th></tr>${s.map(([m,k,g])=>`<tr><td><button class="bag" data-mac="${esc(m.id)}">${esc(m.e)} – ${esc(m.d)}</button><br>${esc(V.sec[k][1])}</td><td>${yz(m.pp[k])}</td><td>${sy(m.io[k])}</td><td class="${g>=1?'iyi':'kotu'}">${tl(g*100)}</td></tr>`).join('')}</table></div><p class="kucuk" style="margin-top:10px">Oranlar ${kisa(V.oran.an)} ${saat(V.oran.an)} kaydından. Oynamadan önce iddaa.com’daki güncel orana bak.</p></section>`}
+SAY.maclar=()=>{const ms=V.mac.filter(baslamadi),l=[...new Set(ms.map(m=>m.l))];if(ligS&&!l.includes(ligS))ligS='';return`<h1>Maçlar</h1><p class="alt">Önümüzdeki 8 gün. Bir maça dokununca bütün ihtimaller, olası skorlar ve nedenleri açılır.</p><div class="cipler"><button class="cip ${ligS?'':'acik'}" data-lig="">Hepsi</button>${Object.keys(V.lig).filter(x=>l.includes(x)).map(x=>`<button class="cip ${ligS===x?'acik':''}" data-lig="${x}">${esc(V.lig[x])}</button>`).join('')}</div>${gunler(ms.filter(m=>!ligS||m.l===ligS))||'<div class="kart bos">Bu ligde yaklaşan maç yok.</div>'}`};
+/* suzgec */
+let F={k:'1X',l:'',alt:75,ust:90,o:''};
+const ark=(r,k)=>{const p=i=>r[7+i];let v;const i={'1':0,X:1,U15:2,U25:3,U35:4,KGV:5,K85U:6,K95U:7,K105U:8}[k];if(i!==undefined)v=p(i);else if(k==='2')v=1000-p(0)-p(1);else if(k==='1X')v=p(0)+p(1);else if(k==='12')v=1000-p(1);else if(k==='X2')v=1000-p(0);else{const t=p({A15:2,A25:3,A35:4,KGY:5,K85A:6,K95A:7,K105A:8}[k]);v=t<0?-1:1000-t}return v};
+function suz(f){const L=A.lig.indexOf(f.l),o=[];for(const r of A.m){if(f.l&&r[1]!==L)continue;const p=ark(r,f.k);if(p<f.alt*10||p>f.ust*10)continue;const t=tuttu(f.k,r[4],r[5],r[6]<0?null:r[6]);if(t!==null)o.push([r[0],p/1000,t])}return o}
+SAY.suzgec=()=>{const o=suz(F),n=o.length,t=o.filter(x=>x[2]).length,b=o.reduce((s,x)=>s+x[1],0)/n||0,h=1.96*Math.sqrt(t/n*(1-t/n)/n);let e=0,s=0;o.forEach(x=>{s=x[2]?0:s+1;e=Math.max(e,s)});
+const sz={};o.forEach(x=>{const y=+x[0].slice(0,2),a=+x[0].slice(2,4),k=a<7?y-1:y;(sz[k]??=[0,0]);sz[k][0]++;sz[k][1]+=x[2]});const or=parseFloat(String(F.o).replace(',','.')),up=V.mac.filter(m=>baslamadi(m)&&(!F.l||m.l===F.l)&&m.p[F.k]>=F.alt/100&&m.p[F.k]<=F.ust/100);
+return`<h1>Süzgeç</h1><p class="alt">Kendi tarifini kur: “şu seçim, şu ihtimal aralığında geçmişte ne yaptı?” Tahminler o maçlar başlamadan önceki bilgiyle hesaplandı.</p>
+<div class="kart"><div class="suz"><label class="al">Seçim<select id="f-k">${SIRA.map(k=>[k,V.sec[k]]).map(([k,v])=>`<option value="${k}" ${k===F.k?'selected':''}>${esc(v[1])}</option>`).join('')}</select></label><label class="al">Lig<select id="f-l"><option value="">Hepsi</option>${Object.entries(V.lig).map(([k,v])=>`<option value="${k}" ${k===F.l?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+<label class="al">En düşük ihtimal: %${F.alt}<input type="range" id="f-alt" min="20" max="90" step="1" value="${F.alt}"></label><label class="al">En yüksek ihtimal: %${F.ust}<input type="range" id="f-ust" min="25" max="99" step="1" value="${F.ust}"></label><label class="al">iddaa oranı (istersen)<input type="number" id="f-o" min="1.01" step="0.01" placeholder="1,25" value="${esc(F.o)}" style="width:120px"></label></div></div>
+${n?`<div class="izgara iki"><section class="kart"><h2>Geçmişte ne oldu?</h2><div class="olcu"><div><b class="${t/n>=b-.02?'iyi':'kotu'}">${yz(t/n)}</b>tuttu</div><div><b>${yz(b)}</b>bekleniyordu</div><div><b>${n.toLocaleString('tr-TR')}</b>maç</div><div><b>${e}</b>en uzun kayıp serisi</div></div>
+<p>${n<150?`<b>Dikkat:</b> yalnız ${n} maç var, sonuç şansa çok açık (gerçek oran yaklaşık ${yz(Math.max(0,t/n-h))} ile ${yz(Math.min(1,t/n+h))} arasında olabilir).`:`Şans payı artı eksi ${sy(h*100,1)} puan.`}</p><p>Kayıpsız kapatmak için ortalama oranın en az <b>${sy(n/t)}</b> olması gerekirdi.</p>${or>1?`<p>Hepsine 100 TL ve ${sy(or)} orandan oynasaydın: <b class="${t*or>=n?'iyi':'kotu'}">${t*or>=n?'+':'-'}${tl(Math.abs(t*or-n)*100)}</b> (100 TL'nin karşılığı ${tl(t*or/n*100)}).</p>`:''}<p class="kucuk">Çok sayıda tarif denersen biri mutlaka şans eseri iyi görünür. İyi sonucu kanıt sayma.</p></section>
+<section class="kart"><h2>Sezon sezon</h2><table><tr><th>Sezon</th><th>Maç</th><th>Tutan</th></tr>${Object.entries(sz).map(([k,x])=>`<tr><td>20${k}-${+k+1}</td><td>${x[0]}</td><td>${yz(x[1]/x[0])}</td></tr>`).join('')}</table></section></div>`:'<div class="kart bos">Bu tarife uyan geçmiş maç yok. İhtimal aralığını genişlet.</div>'}
+<h2>Yaklaşan maçlarda uyanlar (${up.length})</h2>${up.length?`<div class="liste">${up.map(m=>satir(m,F.k)).join('')}</div>`:'<div class="kart bos">Önümüzdeki 8 günde bu tarife uyan maç yok.</div>'}`};
+/* takimlar */
+let ligT='tur.1';
+function takimHarita(t){const W=560,H=400,x0=Math.min(...t.map(a=>a.at))-.08,x1=Math.max(...t.map(a=>a.at))+.3,y0=Math.min(...t.map(a=>a.ye))-.08,y1=Math.max(...t.map(a=>a.ye))+.08,X=v=>46+(v-x0)/(x1-x0)*(W-60),Y=v=>14+(v-y0)/(y1-y0)*(H-54),ox=t.reduce((s,a)=>s+a.at,0)/t.length,oy=t.reduce((s,a)=>s+a.ye,0)/t.length,yer=[];
+const et=[...t].sort((a,b)=>a.ye-b.ye).map(a=>{const w=a.ad.length*6.4;let sol=X(a.at)+9,y=Y(a.ye)+4,s=0;const cak=()=>yer.some(q=>Math.abs(q[1]-y)<12&&sol<q[0]+q[2]&&q[0]<sol+w);while(cak()&&s++<9)y+=4;yer.push([sol,y,w]);return`<circle cx="${X(a.at)}" cy="${Y(a.ye)}" r="5.5" fill="${a.at>ox&&a.ye<oy?'var(--ana2)':a.at<ox&&a.ye>oy?'var(--kotu)':'var(--x)'}"/><text x="${sol}" y="${y}" font-size="12.5" fill="#12312c">${esc(a.ad)}</text>`}).join('');
+return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Takımların hücum ve savunma haritası"><rect x="46" y="14" width="${W-60}" height="${H-54}" rx="10" fill="#f1f7f5"/><path d="M${X(ox)} 14V${H-40}M46 ${Y(oy)}H${W-14}" stroke="#b9cdc7" stroke-dasharray="5 5"/>${et}<text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="13" fill="#56716b">Hücum gücü → sağa gittikçe daha çok gol atar</text><text transform="translate(20 ${H/2-10}) rotate(-90)" text-anchor="middle" font-size="13" fill="#56716b">Yukarı çıktıkça daha az gol yer</text></svg>`}
+SAY.takimlar=()=>{const t=V.takim[ligT]||[];return`<h1>Takımlar</h1><p class="alt">Güç; gol, isabetli şut ve şut sayılarından, yakın maçlara daha çok ağırlık verilerek hesaplanır.</p><div class="cipler">${Object.keys(V.takim).map(x=>`<button class="cip ${ligT===x?'acik':''}" data-ligt="${x}">${esc(V.lig[x])}</button>`).join('')}</div><div class="izgara iki"><section class="kart"><h2>Güç haritası</h2>${takimHarita(t)}<p class="kucuk">Sağ üst köşe en güçlü takımlar.</p></section>
+<section class="kart"><h2>Güç sıralaması</h2><div class="kayik"><table><tr><th>Takım</th><th>Atar</th><th>Yer</th><th>Korner</th><th>Puan</th><th>Şans payı</th></tr>${t.map((a,i)=>{const f=a.puan-a.bek;return`<tr><td>${i+1}. ${esc(a.ad)}</td><td>${sy(a.at)}</td><td>${sy(a.ye)}</td><td>${sy(a.ka,1)}</td><td>${a.puan}</td><td class="${f>3?'iyi':f<-3?'kotu':''}">${f>0?'+':''}${sy(f,1)}</td></tr>`}).join('')}</table></div><p class="kucuk" style="margin-top:12px"><b>Atar / Yer:</b> tarafsız sahada, ligin ortalama takımına karşı beklenen gol. <b>Şans payı:</b> toplanan puan ile beklenen puanın farkı. Geçmişte 18 bin kayda bakıldı: son 5 maçta beklenenin üstünde puan toplamak, sonraki maçta işe yaramıyor.</p></section></div>
+${t.length&&t[0].s1!=null?`<section class="kart"><h2>Sezon sonu nasıl biter?</h2><p class="kucuk">Kalan maçlar 5.000 kez oynatıldı. Geçmiş 35 lig sezonunda, aralık ayındaki bilgiyle verilen puan aralıklarının %81’i tuttu.</p><div class="kayik"><table><tr><th>Takım</th><th>Şimdi</th><th>Beklenen puan</th><th>Olası aralık</th><th>Şampiyon</th><th>İlk 4</th><th>Son 3</th></tr>${[...t].sort((a,b)=>b.son-a.son).map((a,i)=>{const h=(p,r)=>`<td style="background:rgba(${r},${(p*.45).toFixed(2)})">${p<.005?'–':p>.995?'%99+':yz(p)}</td>`;return`<tr><td>${i+1}. ${esc(a.ad)}</td><td>${a.puan}</td><td>${Math.round(a.son)}</td><td>${a.alt}–${a.ust}</td>${h(a.s1,'240,138,31')}${h(a.s4,'15,143,124')}${h(a.dus,'181,66,28')}</tr>`}).join('')}</table></div><p class="kucuk" style="margin-top:12px">Puan silme cezaları ve devre arası transferleri hesapta yok. Eşit puanda genel gol farkına bakılır.</p></section>`:''}`};
+/* ajanlar: kuponlar veri.js icinde kilitli gelir, sonuc burada islenir */
+const AJ=V.ajan,AS={kaptan:'<path d="M12 7v14M5 13a7 7 0 0014 0M8.5 11h7"/><circle cx="12" cy="5" r="2"/>',dumenci:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v8.4M12 13.6V22M2 12h8.4M13.6 12H22"/>',golcu:'<path d="M3 19V6h18v13M3 11h18M8 6v13M16 6v13M12 6v13"/>',sarraf:'<path d="M12 4v16M7 20h10M4 7h16M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/>',kasif:'<path d="M3 20l6-12 4 7 2.5-4L21 20zM9 8V3l4 1.5L9 6"/>',bekci:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+function ajanDurum(a){const L=AJ.kupon.filter(b=>b.a===a).map(b=>[b,biletDurum(b)]),bt=L.filter(x=>x[1].d!=='a');return{L,bt,t:bt.filter(x=>x[1].d==='t').length,kasa:L.reduce((s,[b,d])=>s+(d.d==='a'?-b.tutar:d.net),AJ.kasa),net:bt.reduce((s,x)=>s+x[1].net,0)}}
+/* gozcu: haberler ve ajanlara verdigi uyarilar */
+const GZ=V.haber,KONU={sakat:'Sakatlık',ceza:'Ceza',hoca:'Teknik direktör',donus:'Takıma dönüş',ertelendi:'Erteleme',genel:'Haber'},gzT=(m,x)=>x.ko==='ertelendi'?`${m.e} – ${m.d}`:x.ta==='e'?m.e:m.d;
+const gzSatir=(m,x)=>`<li><span class="konu ${x.ko==='genel'?'':x.ko==='donus'?'iy':'uy'}">${KONU[x.ko]||'Haber'}${x.ko!=='genel'&&!x.kesin?' (belirsiz)':''}</span><b>${esc(gzT(m,x))}</b>${x.yeni?' <span class="konu">yeni</span>':''}<br>${/^https?:/.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.b)}</a>`:esc(x.b)}<br><span class="kucuk">${esc(x.k)}, ${kisa(x.t)} ${saat(x.t)}</span></li>`;
+function gzEtki(){const D=k=>k.reduce((s,b)=>{const d=biletDurum(b);return s+(d.d==='a'?0:d.net)},0),a=Object.fromEntries((AJ.habersiz||[]).map(b=>[b.gun+b.a,b])),im=b=>b?b.s.map(x=>x.id+x.k).sort().join():'',U=[...new Set([...AJ.kupon.map(b=>b.gun+b.a),...Object.keys(a)])],h=Object.fromEntries(AJ.kupon.map(b=>[b.gun+b.a,b])),F=U.filter(k=>im(h[k])!==im(a[k])),bt=F.filter(k=>[h[k],a[k]].every(b=>!b||biletDurum(b).d!=='a'));return{n:F.length,bt:bt.length,var:D(bt.map(k=>h[k]).filter(Boolean)),yok:D(bt.map(k=>a[k]).filter(Boolean))}}
+function gozcuKart(){if(!GZ)return'<section class="kart"><h2>Gözcü</h2><p>Haberler henüz toplanmadı. Sonraki yenilemede taranır.</p></section>';
+const M=Object.entries(GZ.mac).filter(([i])=>mac[i]&&baslamadi(mac[i])).map(([i,L])=>[mac[i],L]).sort((a,b)=>new Date(a[0].t)-new Date(b[0].t)),on=[],ge=[],gor=new Set();for(const[m,L]of M)for(const x of L){const k=x.u+x.ta+x.ko;if(gor.has(k))continue;gor.add(k);(x.ko==='genel'?ge:on).push([m,x])}
+const uy=Object.entries(GZ.yasak).filter(([i])=>mac[i]&&baslamadi(mac[i])),K=Object.entries(GZ.kaynak),ac=K.filter(([,x])=>!x.hata).length,e=gzEtki(),yz2=x=>`<span class="${x>0?'iyi':x<0?'kotu':''}">${x>0?'+':''}${tl(x)}</span>`;
+return`<section class="kart"><div class="ajan" style="box-shadow:none;padding:0;border-radius:0"><header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l13-7 2.5 4.5-13 5zM16 10l3-1.6 2.6 4.6-3.1 1.5M10 17l-2 5M12 16l3 6"/></svg><div><h2>Gözcü</h2><span class="kucuk">Haber sitelerini tarar, sakatlık, ceza, teknik direktör ve erteleme haberlerini diğer ajanlara iletir. Kendisi kupon vermez.</span></div><div class="para">${GZ.toplam}<br><span class="kucuk">haber, ${ac}/${K.length} kaynak</span></div></header></div>
+<h3 style="margin-top:18px">Ajanlara uyarısı</h3>${uy.length?`<ul class="haber">${uy.map(([i,y])=>`<li><b>${esc(mac[i].e)} – ${esc(mac[i].d)}</b><br>${y==='hepsi'?'Maç ertelenmiş olabilir, ajanlar bu maçı oynamıyor.':`Ajanlar şunları oynamıyor: ${y.map(k=>esc(V.sec[k][1])).join(', ')}.`}</li>`).join('')}</ul>`:'<p>Şu an uyarı yok. Oranlar alındıktan sonra çıkmış, kime ait olduğu kesin olumsuz bir haber bulamadı.</p>'}
+<h3>Öne çıkan haberler</h3>${on.length?`<ul class="haber">${on.slice(0,12).map(([m,x])=>gzSatir(m,x)).join('')}</ul>`:'<p>Yaklaşan maçların takımları için sakatlık, ceza ya da teknik direktör haberi yok.</p>'}${ge.length?`<details><summary style="cursor:pointer;padding:8px 0"><b>Takımlarla ilgili diğer haberler (${Math.min(ge.length,20)})</b></summary><ul class="haber">${ge.slice(0,20).map(([m,x])=>gzSatir(m,x)).join('')}</ul></details>`:''}
+<h3>İşe yarıyor mu?</h3><p>${e.n?`Gözcü şimdiye kadar <b>${e.n}</b> kuponu değiştirdi${e.bt?`, ${e.bt} tanesi sonuçlandı. Bu kuponlarda Gözcü ile ${yz2(e.var)}, Gözcü olmasaydı ${yz2(e.yok)}.`:', henüz sonuçlanan yok.'}`:'Henüz hiçbir kuponu değiştirmedi.'} Her kuponun Gözcü’süz hâli de saklanıyor. En az 50 farklı kupon birikmeden “isabeti artırdı” deme.</p>
+<p class="kucuk">Son tarama ${kisa(GZ.an)} ${saat(GZ.an)}. Eski haberler oranların içinde zaten olduğu için kararı değiştirmez. Haberleri başlıktan tanır, yanılabilir; önemliyse habere dokunup oku. Okunan kaynaklar: ${K.map(([a,x])=>esc(a)+(x.hata?' (açılmadı)':'')).join(', ')}.</p></section>`}
+const kOran=b=>b.s.reduce((t,x)=>t*x.o,1),kIht=b=>b.s.reduce((t,x)=>t*x.p,1),ETK={a:'Bekliyor',t:'Kazandı',y:'Kaybetti'};
+SAY.ajanlar=()=>{const bg=gunK(Date.now()),D=Object.keys(AJ.bilgi).map(a=>({a,...ajanDurum(a)})),gc=AJ.gecmis,eski=AJ.kupon.filter(b=>b.gun!==bg).slice(-24).reverse();
+return`<h1>Ajanlar</h1><p class="alt">Altı ajan, altı farklı yöntem. Her biri ${tl(AJ.kasa)} sanal parayla başladı ve kupon başına ${tl(AJ.tutar)} yatırıyor. Verilen kupon sonradan değişmez. Gözcü hepsine haber taşır.</p>
+<div class="uyari"><b>Bu kuponlar kazandırmaz.</b> ${gc?`Gerçek iddaa oranlarıyla geçmiş ${gc.gun} günde denedim: oynayan beş ajanın beşi de para kaybetti.`:''} Yarışı izlemek için var, gerçek parayla oynaman için değil.</div>
+<div class="ajanlar">${[...D].sort((x,y)=>y.L.some(q=>q[0].gun===bg)-x.L.some(q=>q[0].gun===bg)).map(({a,L,bt,t,kasa})=>{const[ad,ne]=AJ.bilgi[a],x=L.find(([b])=>b.gun===bg),b=x?.[0],d=x?.[1],alinir=b&&b.s.every(s=>mac[s.id]&&baslamadi(mac[s.id]));
+return`<article class="ajan"><header><svg viewBox="0 0 24 24" aria-hidden="true">${AS[a]||''}</svg><div><h2>${esc(ad)}</h2><span class="kucuk">${esc(ne)}</span></div><div class="para">${tl(kasa)}<br><span class="kucuk">${bt.length?`${t}/${bt.length} tuttu`:L.length?`${tl(AJ.tutar)} oyunda`:'bekliyor'}</span></div></header>
+${b?`<ul>${b.s.map(s=>{const r=V.sonuc[s.id],u=r&&r!=='iptal'?tuttu(s.k,...r):null;return`<li><b>${esc(V.sec[s.k][1])}</b><b class="o">${sy(s.o)}</b><span class="kucuk">${mac[s.id]?`<button class="bag" data-mac="${esc(s.id)}">${esc(s.ad)}</button>`:esc(s.ad)}, ${saat(s.t)}${r?r==='iptal'?' (iptal)':` (${r[0]}-${r[1]} <b class="${u?'iyi':'kotu'}">${u?'tuttu':'tutmadı'}</b>)`:''}</span><span class="kucuk">${yz(s.p)}</span></li>`}).join('')}</ul>
+<footer><span>Oran <b>${sy(kOran(b))}</b>, tutma ihtimali <b>${yz(kIht(b))}</b><br><span class="kucuk">100 TL’nin ortalama karşılığı <b class="${kOran(b)*kIht(b)>=1?'iyi':'kotu'}">${tl(kOran(b)*kIht(b)*100)}</b></span></span>${d.d==='a'?alinir?`<button class="btn ikinci" data-al="${a}" aria-label="${esc(ad)} kuponunu Kuponum sayfasına al">Kuponuma al</button>`:'<span class="etk">Bekliyor</span>':`<span class="etk ${d.d}">${ETK[d.d]}</span>`}</footer>`:`<p class="pas">${kasa<AJ.tutar?'Kasası bitti, oyundan çıktı.':a==='bekci'?'Bugün pas: değerinden yüksek oran bulamadı.':'Bugün pas: kuralına uyan yeterli maç yok ya da oranlar henüz gelmedi.'}</p>`}</article>`}).join('')}</div>
+${gozcuKart()}<div class="izgara iki"><section class="kart"><h2>Canlı sıralama</h2><div class="kayik"><table><tr><th>Ajan</th><th>Biten</th><th>Tutan</th><th>Kâr / zarar</th></tr>${[...D].sort((x,y)=>y.net-x.net).map(x=>`<tr><td>${esc(AJ.bilgi[x.a][0])}</td><td>${x.bt.length}</td><td>${x.t}</td><td class="${x.net>0?'iyi':x.net<0?'kotu':''}">${x.net>0?'+':''}${tl(x.net)}</td></tr>`).join('')}</table></div><p class="kucuk" style="margin-top:12px">26 Aralık 2026’da başladı. Birkaç haftalık iyi sonuç şans olabilir; en az 100 kupon beklemeden bir ajana “iyi” deme.</p></section>
+${gc?`<section class="kart"><h2>Geçmişte denenseydi</h2><p class="kucuk">${kisa(gc.bas)} – ${kisa(gc.son)}, ${gc.mac} maç, her sabah 10.00’daki gerçek iddaa oranları.</p><div class="kayik"><table><tr><th>Ajan</th><th>Kupon</th><th>Tutan</th><th>100 TL ne oldu</th></tr>${Object.entries(gc.ajan).sort((x,y)=>(y[1].donus??100)-(x[1].donus??100)).map(([a,g])=>`<tr><td>${esc(AJ.bilgi[a][0])}</td><td>${g.kupon}</td><td>${g.kupon?g.tutan:'–'}</td><td class="${g.kupon?g.donus>=100?'iyi':'kotu':''}">${g.kupon?tl(g.donus):'hiç oynamadı'}</td></tr>`).join('')}</table></div><p class="kucuk" style="margin-top:12px">En az zarar eden, hiç oynamayan Bekçi oldu. Kupona maç eklendikçe iddaa’nın payı katlanıyor.</p></section>`:''}</div>
+${eski.length?`<section class="kart"><h2>Önceki kuponlar</h2><div class="kayik"><table><tr><th>Gün ve ajan</th><th style="text-align:left">Seçimler</th><th>Oran</th><th>Sonuç</th></tr>${eski.map(b=>{const d=biletDurum(b).d;return`<tr><td>${kisa(b.gun)} ${esc(AJ.bilgi[b.a]?.[0]||b.a)}</td><td style="white-space:normal;min-width:220px;text-align:left">${b.s.map(s=>`${esc(s.ad)}: ${esc(V.sec[s.k][1])}`).join('<br>')}</td><td>${sy(kOran(b))}</td><td><span class="etk ${d}">${ETK[d]}</span></td></tr>`}).join('')}</table></div></section>`:''}
+<p class="kucuk">iddaa bazı maçlarda en az 2 ya da 3 maçlık kupon ister. Bu bilgi kayıtta yok.</p>`};
+/* kupon */
+SAY.kupon=()=>{const s=S.sepet.map(x=>({...x,m:mac[x.id]})),p=s.reduce((t,x)=>t*kp(x.m,x.k),1),o=s.reduce((t,x)=>t*(x.o||NaN),1),kasa=kasaSimdi(),tut=S.tutar||50,biten=S.bilet.map(b=>[b,biletDurum(b)]);
+return`<h1>Kuponum</h1><p class="alt">Tamamen sanal para. Gerçek bahis oynanmaz, hiçbir bahis sitesine bağlanılmaz.</p><div class="izgara iki"><section class="kart"><h2>Yeni sanal kupon</h2>${s.length?s.map((x,i)=>`<div class="ayak"><div><b>${esc(x.m.e)} – ${esc(x.m.d)}</b><br>${esc(V.sec[x.k][1])}, ihtimal ${yz(kp(x.m,x.k))} <span class="kucuk">(en az ${sy(enaz(kp(x.m,x.k)))}${io(x.m,x.k)?', oran kayıttan geldi':''})</span></div><input type="number" step="0.01" min="1.01" placeholder="oran" aria-label="iddaa oranı" data-oran="${i}" value="${x.o||''}"><button class="sil" data-sil="${i}" aria-label="Çıkar">✕</button></div>`).join('')+`<div class="olcu" style="margin-top:16px"><div><b>${yz(p)}</b>hepsinin tutma ihtimali</div><div><b id="t-o">${o>0?sy(o):'–'}</b>toplam oran</div></div><p id="t-k"></p><div class="suz"><label class="al">Sanal tutar<input type="number" id="tutar" min="1" value="${tut}" style="width:110px"></label><button class="btn" id="oyna">Sanal oyna</button></div>`:'<div class="bos">Maç ayrıntısında bir seçime dokunup “Kupona ekle” de. iddaa oranı kayıtta varsa kendiliğinden gelir, istersen değiştirirsin.</div>'}</section>
+<section class="kart"><h2>Sanal kasa</h2><div class="olcu"><div><b>${tl(kasa)}</b>şu an</div><div><b class="${kasa-S.kasa>=0?'iyi':'kotu'}">${tl(biten.reduce((t,[,d])=>t+d.net,0))}</b>biten kuponların sonucu</div></div>${biten.length?biten.slice().reverse().map(([b,d])=>`<div class="bileti"><header><span>${tl(b.tutar)}, oran ${sy(b.s.reduce((t,a)=>t*a.o,1))}</span><span class="etk ${d.d}">${{a:'Bekliyor',t:'Kazandı '+tl(d.net+b.tutar),y:'Kaybetti'}[d.d]}</span></header>${b.s.map(a=>{const r=V.sonuc[a.id];return`<div>${esc(a.ad)}: ${esc(V.sec[a.k][1])} <span class="kucuk">${r?r==='iptal'?'(iptal)':`(${r[0]}-${r[1]})`:kisa(a.t)}</span></div>`}).join('')}</div>`).join('')+'<button class="btn ikinci" id="sifirla">Kasayı sıfırla</button>':'<p class="kucuk">Henüz sanal kupon yok. Başlangıç kasası 1.000 TL.</p>'}</section></div>`};
+function kuponHesap(){const s=S.sepet.map(x=>({...x,p:kp(mac[x.id],x.k)})),o=s.reduce((t,x)=>t*(x.o||NaN),1),p=s.reduce((t,x)=>t*x.p,1),k=$('#t-k');if(!k)return;$('#t-o').textContent=o>0?sy(o):'–';const g=p*o,tut=+$('#tutar').value,ok=o>1&&tut>0&&tut<=kasaSimdi();$('#oyna').disabled=!ok;k.innerHTML=!(o>1)?'Her maç için iddaa oranını yaz.':tut>kasaSimdi()?'<b class="kotu">Kasada bu kadar sanal para yok.</b>':`Bu kupona uzun vadede yatırılan her 100 TL’nin ortalama karşılığı <b class="${g>=1?'iyi':'kotu'}">${tl(g*100)}</b>. ${g>=1.03?'Oran, tahminimize göre yüksek görünüyor. Bahis siteleri çoğu zaman bizden daha isabetli olduğu için temkinli ol.':'Oran, riskin karşılığını vermiyor.'}`}
+/* canli karne: mac baslamadan kilitlenen uc tahmin, ayni maclarda karsilastirilir */
+function canliKarne(){const L=Object.entries(V.kilit).filter(([i])=>Array.isArray(V.sonuc[i])).map(([i,k])=>({k,r:V.sonuc[i]})),U=L.filter(x=>x.k.sp&&x.k.ep),n=U.length,ad=[['p','Gol Pusulası'],['ep','Oranlardan öğrenmeden'],['sp','Pinnacle']];
+const T=ad.map(([a,isim])=>{let h=0,b=0,g=0;for(const{k,r}of U){const q=k[a],s=r[0]>r[1]?'1':r[0]===r[1]?'X':'2',e=['1','X','2'].reduce((m,x)=>q[x]>q[m]?x:m,'1');h-=Math.log(q[s]);b+=e===s;g+=(q.U25>.5)===(r[0]+r[1]>2)}return{isim,h:h/n,b,g}});
+let c=[0,0,0];for(const{k,r}of L)for(const x of SIRA){const p=k.p[x];if(p==null||p<.7)continue;const t=tuttu(x,...r);if(t===null)continue;c[0]++;c[1]+=p;c[2]+=t}
+const en=n?Math.min(...T.map(x=>x.h)):0;return`<section class="kart"><h2>Canlı karne: biz ve Pinnacle</h2><p>Tahminler maç başlamadan kilitlenir, bitince burada karşılaştırılır.</p>${n?`<div class="kayik"><table><tr><th>${n} maçta</th><th>Kazananı bildi</th><th>2,5 alt/üst bildi</th><th>Hata puanı</th></tr>${T.map(x=>`<tr><td>${x.isim}</td><td>${x.b}</td><td>${x.g}</td><td class="${x.h===en?'iyi':''}">${sy(x.h,3)}</td></tr>`).join('')}</table></div><p class="kucuk" style="margin-top:12px"><b>Hata puanı</b> verilen ihtimallerin ne kadar yanıldığını ölçer, düşük olan iyidir. ${n<300?`${n} maç karar vermek için az, en az 300 maç bekle.`:'Küçük farklar yine de şans olabilir.'}</p>`:`<p class="kucuk">Henüz biten maç yok. Şu an ${V.mac.filter(m=>m.pp).length} yaklaşan maçın Pinnacle ihtimali kayıtta.</p>`}${c[0]?`<p>İhtimali %70 ve üstü dediğimiz ${c[0]} seçimde beklenen ${yz(c[1]/c[0])}, gerçekte tutan <b>${yz(c[2]/c[0])}</b>.</p>`:''}</section>`}
+/* karne */
+SAY.karne=()=>{const G={sonuc:'Maç sonucu',cifte:'Çifte şans',gol:'Alt / üst',kg:'Karşılıklı gol',korner:'Korner'},B=[[.5,.6],[.6,.7],[.7,.8],[.8,1.01]],T={};for(const g in G)T[g]=B.map(()=>[0,0,0]);for(const r of A.m)for(const k in V.sec){const p=ark(r,k)/1000;if(p<.5)continue;const t=tuttu(k,r[4],r[5],r[6]<0?null:r[6]);if(t===null)continue;const c=T[V.sec[k][0]][B.findIndex(b=>p<b[1])];c[0]++;c[1]+=p;c[2]+=t}
+const y=V.yon.map(x=>{const r=V.sonuc[x.id];return[x,!r?null:r==='iptal'?'i':tuttu(x.k,...r)]}),bt=y.filter(x=>x[1]===true||x[1]===false),d=bt.filter(x=>x[1]).length;
+return`<h1>Karne</h1><p class="alt">Sistem kendini burada sınar. “%75” dediği seçimler gerçekten yaklaşık %75 tutmalı.</p><div class="izgara iki"><section class="kart"><h2>Günün yönü: canlı kayıt</h2>${bt.length?`<div class="olcu"><div><b>${d}/${bt.length}</b>tuttu</div></div>`:'<p>Henüz sonuçlanan yok. Kayıt 26 Aralık 2026’da başladı.</p>'}${y.length?`<div class="kayik"><table><tr><th>Maç</th><th>Seçim</th><th>İhtimal</th><th>Sonuç</th></tr>${y.slice(-20).reverse().map(([x,r])=>`<tr><td>${kisa(x.t)} ${esc(x.ev)} – ${esc(x.dep)}</td><td>${esc(V.sec[x.k][1])}</td><td>${yz(x.p)}</td><td>${r===null?'bekliyor':r==='i'?'iptal':r?'<span class="iyi">tuttu</span>':'<span class="kotu">tutmadı</span>'}</td></tr>`).join('')}</table></div>`:''}<p class="kucuk" style="margin-top:12px">Günün yönü verildikten sonra değişmez. Aynı kural geçmiş 3 yılda uygulansaydı seçimlerin yaklaşık %86’sı tutardı.</p></section>
+<section class="kart"><h2>Bahis sitelerine göre neredeyiz?</h2><p>Oranı bilinen 1.582 maçta bahis sitelerinin tahmini <b>bizden daha isabetli</b> çıktı.</p><p>Bu farkı azaltmak için sistem artık takımların <b>önceki maçlarına verilen oranlardan da öğreniyor</b>. Denediğim 801 yeni maçta aradaki farkın üçte biri kapandı. Bu ders yaklaşan maçların tahminine ekleniyor; aşağıdaki geçmiş tablosu eski hâlin sonucudur.</p><p>Yine de siteler hâlâ önde. Bu yüzden Gol Pusulası bir <b>fikir ve inceleme aracıdır</b>. “Değerli oran” diye gösterdiği şey çoğu zaman bizim hatamız olabilir.</p><p>Son iki ayın gerçek iddaa oranlarında maç başına 5 ayrı ana baktım: bir gün önce, önceki gece, sabah, 1 saat kala ve 10 dakika kala. Her anda 6-7 bin oranın <b>hiçbiri</b> değerinden yüksek değildi.</p><p class="kucuk">iddaa oranlarının içindeki pay yaklaşık %15. Bunu yenen bir yöntem bulunmadı.</p></section></div>
+${canliKarne()}<section class="kart"><h2>Söylediği ihtimal ile gerçek</h2><p class="kucuk">${A.m.length.toLocaleString('tr-TR')} maç, 2023-24 sezonundan bugüne. Her kutuda: söylediği → gerçekte tutan.</p><div class="kayik"><table><tr><th>Bahis türü</th>${B.map(b=>`<th>%${b[0]*100}–${Math.min(100,Math.round(b[1]*100))}</th>`).join('')}</tr>${Object.entries(G).map(([g,a])=>`<tr><td>${a}</td>${T[g].map(c=>c[0]<40?'<td>az maç</td>':`<td>${yz(c[1]/c[0])} → <b class="${c[2]/c[0]>=c[1]/c[0]-.02?'iyi':'kotu'}">${yz(c[2]/c[0])}</b></td>`).join('')}</tr>`).join('')}</table></div></section>`};
+/* ---- mac ayrintisi ---- */
+let acik=null,sec=[];
+const neden=m=>{const a=[],f=m.lh-m.la,[g,z]=f>0?[m.e,m.d]:[m.d,m.e];a.push(Math.abs(f)<.25?`İki takımın gol beklentisi birbirine yakın (${sy(m.lh,1)} – ${sy(m.la,1)}); sonuç tahmini zor.`:`${esc(g)} daha çok gol atmaya aday: beklenen skor ${sy(m.lh,1)} – ${sy(m.la,1)}.`);const t=m.lh+m.la;a.push(t>3?'Toplam gol beklentisi yüksek, gollü maç ihtimali fazla.':t<2.3?'Toplam gol beklentisi düşük, az gollü maç ihtimali fazla.':'Toplam gol beklentisi ortalama düzeyde.');if(m.km)a.push(`Yaklaşık ${sy(m.km,1)} korner bekleniyor.`);const[x,y]=m.din;if(x!=null&&y!=null&&Math.min(x,y)<=3&&x!==y)a.push(`${esc(x<y?m.e:m.d)} ${Math.min(x,y)} gün önce maç oynadı. (Bilgi içindir, ihtimale eklenmedi.)`);a.push('Sakat ve cezalı oyuncular bu ihtimallere eklenmez; maçtan önce kadroya bak.');return a};
+function ayrinti(){const m=acik,M=matris(m),mx=Math.max(...M.flat()),sk=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)sk.push([M[i][j],i+'-'+j]);sk.sort((a,b)=>b[0]-a[0]);
+const son=(ad,s)=>`<div style="margin-bottom:10px"><b>${esc(ad)}</b><div class="son" style="margin-top:4px">${s.map(x=>`<span title="${esc(x[3])}, ${x[4]}" style="background:${x[0]>x[1]?'var(--iyi)':x[0]<x[1]?'var(--kotu)':'#7a6a24'}">${x[0]}-${x[1]}</span>`).join('')||'<small>kayıt yok</small>'}</div></div>`,gr={sonuc:'Maç sonucu',cifte:'Çifte şans',gol:'Alt / üst',kg:'Karşılıklı gol',korner:'Korner'};
+$('#cek').innerHTML=`<div class="cek"><button class="kapat" id="kapat" aria-label="Kapat">✕</button><div class="kucuk">${esc(V.lig[m.l])}, ${gunA(m.t)} ${saat(m.t)}</div><h1 style="font-size:27px;margin-bottom:14px">${esc(m.e)} – ${esc(m.d)}</h1><div class="kart">${kadran(m.p)}</div><div class="kart"><h2>Neden?</h2>${neden(m).map(x=>`<p>${x}</p>`).join('')}</div>${GZ?.mac[m.id]?`<div class="kart"><h2>Gözcü’nün bulduğu haberler</h2><ul class="haber">${GZ.mac[m.id].slice(0,8).map(x=>gzSatir(m,x)).join('')}</ul></div>`:''}
+<div class="kart"><h2>İhtimaller</h2><p class="kucuk">Seçmek için dokun; birden çok seçersen birlikte tutma ihtimali çıkar. ${m.pp?'<b>Pinnacle</b>, bizden daha isabetli bir bahis sitesinin ihtimali. <b>En az</b>, iddaa oranının değmesi için olması gereken değer.':'Bu maçın iddaa oranı henüz kayıtta yok. <b>En az</b>, oranın değmesi için olması gereken değer.'}</p><div class="pzb"><span>Seçim</span><span>Biz</span><span>Pinnacle</span><span>En az</span><span>iddaa</span></div>${Object.entries(gr).map(([g,a])=>{const k=SIRA.filter(x=>m.p[x]!=null&&V.sec[x][0]===g);return k.length?`<h3 style="margin:14px 0 4px">${a}</h3>`+k.map(x=>`<button class="pzr ${sec.includes(x)?'sec':''}" aria-pressed="${sec.includes(x)}" data-k="${x}"><span>${esc(V.sec[x][1])}</span><b>${yz(m.p[x])}</b><em>${m.pp?.[x]?yz(m.pp[x]):"–"}</em><em>${sy(enaz(kp(m,x)))}</em><span class="io ${io(m,x)?iyiO(m,x)?"iyi":"kotu":""}">${io(m,x)?sy(io(m,x)):"–"}</span></button>`).join(''):''}).join('')}</div>
+<div class="kart"><h2>Olası skorlar</h2><p>En olası üç skor: ${sk.slice(0,3).map(x=>`<b>${x[1]}</b> (${yz(x[0])})`).join(', ')}. Tek bir skoru bilmek hep zordur.</p><div class="skor"><div></div>${[0,1,2,3,4,5].map(j=>`<div>${j}</div>`).join('')}${[0,1,2,3,4,5].map(i=>`<div>${i}</div>`+[0,1,2,3,4,5].map(j=>{const q=M[i][j]/mx;return`<div style="background:rgba(15,143,124,${(.06+q*.9).toFixed(2)});color:${q>.55?'#fff':'#12312c'}">${sy(M[i][j]*100,1)}</div>`}).join('')).join('')}</div><p class="kucuk" style="margin-top:8px">Satırlar ${esc(m.e)}, sütunlar ${esc(m.d)} golü. Değerler yüzde. ${m.pl?'Bu tablo Pinnacle oranlarından kuruldu; geçmişte bizim tablomuzdan daha isabetliydi.':'Bu tablo kendi hesabımız; maçın Pinnacle oranı henüz yok.'}</p></div>
+<div class="kart"><h2>Son maçlar</h2>${son(m.e,m.se)}${son(m.d,m.sd)}<p class="kucuk">Önce takımın kendi golü yazılır. En yeni maç sağda.</p></div></div><div class="altcubuk" id="altc"></div>`;altc()}
+function altc(){const m=acik,e=$('#altc');if(!sec.length){e.innerHTML='<span class="kucuk">Bir seçime dokun.</span>';return}const p=birlikte(m,sec);
+e.innerHTML=sec.length>1?`<span>${p<1e-9?'Bu seçimler aynı anda tutamaz.':`Birlikte tutma ihtimali <b>${yz(p)}</b>, en az oran <b>${sy(enaz(p))}</b>${sec.some(korner)&&!sec.every(korner)?' <span class="kucuk">(kornerle yaklaşık, 2 puan oynayabilir)</span>':''}`}</span>`:`<span><b>${esc(V.sec[sec[0]][1])}</b> ${yz(kp(m,sec[0]))}</span><button class="btn" id="ekle" ${baslamadi(m)?'':'disabled'}>Kupona ekle</button>`}
+function ac(id){const m=mac[id];if(!m)return;acik=m;sec=[];ayrinti();$('#cek').showModal();$('#cek').scrollTop=0}
+/* ---- iskelet ---- */
+const IK={bugun:['Bugün','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],maclar:['Maçlar','<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],suzgec:['Süzgeç','<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'],takimlar:['Takımlar','<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'],ajanlar:['Ajanlar','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M16 5a3.5 3.5 0 010 6.5M18 14c2.2 1 3.5 3 3.5 6"/>'],kupon:['Kuponum','<path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM14 7v10"/>'],karne:['Karne','<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>']};
+let sayfa=IK[location.hash.slice(1)]?location.hash.slice(1):'bugun';
+function ciz(){const yas=(Date.now()-new Date(V.an))/36e5;$('#yan').innerHTML=HARITA+`<div class="marka"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="none" stroke="#fff" stroke-width="2"/><path d="M21 7l-2 11-6-4z" fill="#f59331"/><path d="M11 25l2-11 6 4z" fill="#fff"/></svg>Gol Pusulası</div>`+Object.entries(IK).map(([k,[a,s]])=>`<button data-git="${k}" class="${k===sayfa?'acik':''}" ${k===sayfa?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>${a}${k==='kupon'&&S.sepet.length?`<span class="say">${S.sepet.length}</span>`:''}</button>`).join('')+`<div class="taze">Son güncelleme<br>${kisa(V.an)} ${saat(V.an)}</div>`;
+$('#ana').innerHTML=(yas>30?`<div class="uyari">Bilgiler ${Math.round(yas/24)||1} gün önce güncellendi. Bulut çalışması gecikmiş olabilir; birkaç saat sonra yeniden bak.</div>`:'')+(V.hata?`<div class="uyari">Son güncellemede sorun oldu: ${esc(V.hata)}. Eldeki son bilgiler gösteriliyor.</div>`:'')+SAY[sayfa]();kuponHesap()}
+const git=k=>{sayfa=k;history.replaceState(null,'','#'+k);ciz();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('#cek')){$('#cek').close();return}if(!b)return;const d=b.dataset;
+if(d.git)git(d.git);else if(d.mac)ac(d.mac);else if('lig'in d){ligS=d.lig;ciz()}else if(d.ligt){ligT=d.ligt;ciz()}else if(d.k){sec=sec.includes(d.k)?sec.filter(x=>x!==d.k):[...sec,d.k];b.classList.toggle('sec');b.setAttribute('aria-pressed',sec.includes(d.k));altc()}
+else if(d.al){const b=AJ.kupon.find(x=>x.a===d.al&&x.gun===gunK(Date.now()));if(b){S.sepet=b.s.filter(s=>mac[s.id]&&baslamadi(mac[s.id])).map(s=>({id:s.id,k:s.k,o:s.o}));sakla();git('kupon')}}
+else if(d.sil){S.sepet.splice(+d.sil,1);sakla();ciz()}else if(b.id==='kapat')$('#cek').close();
+else if(b.id==='ekle'){S.sepet=S.sepet.filter(x=>x.id!==acik.id);S.sepet.push({id:acik.id,k:sec[0],o:io(acik,sec[0])});sakla();$('#cek').close();git('kupon')}
+else if(b.id==='oyna'){S.tutar=+$('#tutar').value;S.bilet.push({t:new Date().toISOString(),tutar:S.tutar,s:S.sepet.map(x=>{const m=mac[x.id];return{id:x.id,k:x.k,o:x.o,p:kp(m,x.k),ad:m.e+' – '+m.d,t:m.t}})});S.sepet=[];sakla();ciz()}
+else if(b.id==='sifirla'){if(b.dataset.emin){S.bilet=[];sakla();ciz()}else{b.dataset.emin=1;b.textContent='Emin misin? Bütün sanal kuponlar silinir'}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.oran){S.sepet[+t.dataset.oran].o=parseFloat(t.value)||0;sakla();kuponHesap()}else if(t.id==='tutar')kuponHesap()});
+document.addEventListener('change',e=>{const i=e.target.id;if(!i.startsWith('f-'))return;const x=i.slice(2);F[x]=x==='alt'||x==='ust'?+e.target.value:e.target.value;if(F.alt>=F.ust){if(x==='alt')F.ust=Math.min(99,F.alt+1);else F.alt=F.ust-1}ciz();$('#'+i)?.focus()});
+ciz();
+</script>
+<script>
+/* acilis: internette sifreli veri parolayla acilir; dosyadan acilirsa yandaki veri.js okunur */
+(async()=>{'use strict';
+const el=s=>document.querySelector(s),DEPO='gol-pusulasi-parola',al=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}},yaz=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const betik=u=>new Promise((t,h)=>{const s=document.createElement('script');s.src=u;s.onload=t;s.onerror=h;document.head.append(s)}),basla=()=>{const s=document.createElement('script');s.textContent=el('#kod').textContent;document.body.append(s)};
+const yerel=async()=>{await betik('veri.js');await betik('arsiv.js');basla()};
+const kutu=h=>{el('#yan').innerHTML='';el('#ana').innerHTML='<section class="kart" style="max-width:430px;margin:8vh auto"><h1>Gol Pusulası</h1>'+h+'</section>'};
+if(location.protocol==='file:')return yerel();
+if(location.protocol==='https:'){const l=document.createElement('link');l.rel='manifest';l.href='uygulama.webmanifest';document.head.append(l);navigator.serviceWorker?.register('sw.js')}
+let x;try{const r=await fetch('veri.enc.json',{cache:'no-store'});if(r.status===404&&location.hostname==='127.0.0.1')return yerel();if(!r.ok)throw 0;x=await r.json()}catch(e){return kutu('<p><b>Bilgiler alınamadı.</b> İnternet bağlantını kontrol edip sayfayı yenile.</p>')}
+const coz=async p=>{const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),h=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b(x.tuz),iterations:x.tur},h,{name:'AES-GCM',length:256},false,['decrypt']),g=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(x.iv)},k,b(x.veri));return JSON.parse(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
+const ac=v=>{window.VERI=v.VERI;window.ARSIV=v.ARSIV;basla()};
+const p0=al(DEPO);if(p0){kutu('<p>Açılıyor…</p>');let v;try{v=await coz(p0)}catch(e){yaz(DEPO,null)}if(v)return ac(v)}
+const sor=m=>{kutu('<p id="mesaj" role="status">'+m+'</p><form id="giris"><label class="al">Panel parolası<input type="password" name="p" autocomplete="current-password" required></label><label style="display:flex;gap:8px;align-items:center;margin:14px 0"><input type="checkbox" name="h" checked> Bu cihazda hatırla</label><button class="btn">Aç</button></form>');
+el('#giris').onsubmit=async e=>{e.preventDefault();const p=e.target.p.value.trim(),h=e.target.h.checked;el('#mesaj').textContent='Açılıyor…';let v;try{v=await coz(p)}catch(q){return sor('<b class="kotu">Parola yanlış.</b> Maç Paneli’nde kullandığın parolayı yaz.')}if(h)yaz(DEPO,p);ac(v)}};
+sor('Maç Paneli’nde kullandığın parolayla açılır.')})();
+</script>
+</body>
+</html>
