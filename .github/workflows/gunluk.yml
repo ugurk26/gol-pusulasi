@@ -1,0 +1,68 @@
+name: Yenileme
+on:
+  schedule:      # GitHub saatlerce geciktirebiliyor; saatler Turkiye'ye gore 07.11, 10.11, 13.11, 16.11, 19.11, 22.11
+    - cron: '11 4,7,10,13,16,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: yenileme
+  cancel-in-progress: false
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    env:
+      PANEL_PAROLA: ${{ secrets.PANEL_PAROLA }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: hazir
+        name: Parola hazir mi
+        run: |
+          if [ -n "$PANEL_PAROLA" ]; then echo "tamam=1" >> "$GITHUB_OUTPUT"; else echo "::warning::PANEL_PAROLA eksik, calisma atlandi"; fi
+      - if: steps.hazir.outputs.tamam
+        uses: actions/checkout@v7
+      - if: steps.hazir.outputs.tamam
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - if: steps.hazir.outputs.tamam
+        run: 'pip install --only-binary=:all: -r requirements.txt'
+      - name: Kayitlari ac
+        if: steps.hazir.outputs.tamam
+        run: |
+          set -euo pipefail
+          if gh release view veri > /dev/null 2>&1; then gh release download veri --pattern veri.enc --clobber; else echo 'ilk calisma: baslangic verisi'; fi
+          python src/sifre.py ac
+      - name: Testler
+        if: steps.hazir.outputs.tamam
+        run: python -W ignore src/test_pusula.py
+      - name: Yenile
+        if: steps.hazir.outputs.tamam
+        run: python -W ignore src/guncelle.py
+      - name: Sifrele ve kaydet
+        if: steps.hazir.outputs.tamam
+        run: |
+          set -euo pipefail
+          python src/sifre.py kapat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kayit.enc
+          git commit -m "Kayit"
+          git push
+          gh release view veri > /dev/null 2>&1 || gh release create veri --title 'Sifreli veri' --notes 'Sistemin kendi kullandigi sifreli mac gecmisi. Silinmemeli.'
+          gh release upload veri veri.enc --clobber
+          rm -f panel/veri.js panel/arsiv.js
+      - if: steps.hazir.outputs.tamam
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: panel
+      - id: yayin
+        if: steps.hazir.outputs.tamam
+        uses: actions/deploy-pages@v5
