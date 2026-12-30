@@ -3,7 +3,7 @@ Kullanim: guncelle.py [--cevrimdisi]"""
 import copy, json, os, shutil, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 import numpy as np, pandas as pd
-import ajan as A, gozcu as H, motor as M, oran as B, piyasa as Y, sezon as Z
+import ajan as A, gozcu as H, motor as M, oran as B, piyasa as Y, sezon as Z, toto as T
 from motor import D, KOR, LIG, OLCU, R, SEC
 
 IST = timezone(timedelta(hours=3)); URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/{}/scoreboard?dates={}&limit=300'
@@ -164,7 +164,20 @@ def gozcu(K, u, an, oranlar, cevrimdisi=False):
     except Exception as e: print(f'Gozcu calisamadi: {type(e).__name__} {e}', flush=True); return None, {}
 
 
-def panel(z, K, u, an, hata, oranlar=None, oran_hata=None, E=None, C=None, gz=(None, {})):
+def toto(K, z, E, an, oranlar, haber=None, cevrimdisi=False):
+    """Spor Toto listesi ve kuponu. Buradaki hicbir sorun ana yenilemeyi durdurmaz; yari kalan is kayda gecmez."""
+    try:
+        if cevrimdisi: return None
+        k = copy.deepcopy(dict(toto=K.get('toto', {}))); h = T.guncelle(k, z['m'], z['P'], E, an, haber, oranlar['alindi'] if oranlar else None); json.dumps(k, allow_nan=False); K['toto'] = k['toto']; return h
+    except Exception as e: print(f'Toto calisamadi: {type(e).__name__} {e}', flush=True); return f'Spor Toto adımı çalışamadı ({type(e).__name__})'
+
+
+def toto_ozet(K, an, hata=None):
+    try: return T.ozet(K, an, hata)
+    except Exception as e: print(f'Toto ozeti: {type(e).__name__} {e}', flush=True); return None
+
+
+def panel(z, K, u, an, hata, oranlar=None, oran_hata=None, E=None, C=None, gz=(None, {}), toto_hata=None):
     m, X = z['m'], []; s = pd.Timestamp(an); E = E or {}; C = sonuclar(m, K) if C is None else C
     for i, r in u.iterrows():
         din = []
@@ -174,7 +187,7 @@ def panel(z, K, u, an, hata, oranlar=None, oran_hata=None, E=None, C=None, gz=(N
     aj = dict(bilgi={a: v[:3] for a, v in A.AJAN.items()}, kasa=A.KASA, tutar=A.TUTAR, gecmis=oku(D/'ajan_gecmis.json', None), kupon=[dict(gun=g, a=a, **{k: v for k, v in b.items() if k != 's'}, s=[dict(x, ad=f"{K['mac'][x['id']]['ev']} – {K['mac'][x['id']]['dep']}", t=K['mac'][x['id']]['t']) for x in b['s']]) for g, G in sorted(K.get('ajan', {}).items()) for a, b in G.items()])
     v, r = gz; aj['habersiz'] = [dict(gun=g, a=a, tutar=b['tutar'], s=[dict(id=x['id'], k=x['k'], o=x['o']) for x in b['s']]) for g, G in sorted(K.get('ajan_habersiz', {}).items()) for a, b in G.items()]
     hbr = dict(an=v['an'], toplam=len(v['haber']), kaynak=v['kaynak'], mac=r, yasak={i: y for i, L in r.items() if (y := H.yasak(L))}) if v else None
-    V = dict(ajan=aj, haber=hbr, an=an.isoformat(timespec='seconds'), hata=hata, oran=dict(an=oranlar['alindi'] if oranlar else None, mac=len(E), kayit=len(oranlar['maclar']) if oranlar else 0, hata=oran_hata), lig=LIG, sec={k: [v[0], v[1]] for k, v in SEC.items()}, mac=X, sonuc=C, kilit={x: y for x, y in K['mac'].items() if pd.Timestamp(y['t']) <= s}, yon=[dict(gun=g, **y, ev=K['mac'][y['id']]['ev'], dep=K['mac'][y['id']]['dep'], t=K['mac'][y['id']]['t'], lig=K['mac'][y['id']]['lig']) for g, y in sorted(K['yon'].items())], takim=takimlar(z, an))
+    V = dict(toto=toto_ozet(K, an, toto_hata), ajan=aj, haber=hbr, an=an.isoformat(timespec='seconds'), hata=hata, oran=dict(an=oranlar['alindi'] if oranlar else None, mac=len(E), kayit=len(oranlar['maclar']) if oranlar else 0, hata=oran_hata), lig=LIG, sec={k: [v[0], v[1]] for k, v in SEC.items()}, mac=X, sonuc=C, kilit={x: y for x, y in K['mac'].items() if pd.Timestamp(y['t']) <= s}, yon=[dict(gun=g, **y, ev=K['mac'][y['id']]['ev'], dep=K['mac'][y['id']]['dep'], t=K['mac'][y['id']]['t'], lig=K['mac'][y['id']]['lig']) for g, y in sorted(K['yon'].items())], takim=takimlar(z, an))
     j = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'), allow_nan=False); yaz(R/'panel/veri.js', 'window.VERI=' + j(V) + ';'); yaz(R/'panel/arsiv.js', 'window.ARSIV=' + j(arsiv(z)) + ';'); return V
 
 
@@ -185,7 +198,7 @@ def main(cevrimdisi=False):
         if S: m = birlestir(m, S); m.to_pickle(D/'maclar.tmp.pkl'); os.replace(D/'maclar.tmp.pkl', D/'maclar.pkl')
         print(f'  {len(S)} mac kaydi yenilendi' + (f' | {hata}' if hata else ''), flush=True)
     print('Tahminler hesaplaniyor...', flush=True); y = D/'yuruyus.pkl'; e = pd.read_pickle(y) if y.exists() else None; z = M.calistir(eski=e if e and 'TH' in e else None); z['m'].tarih.is_monotonic_increasing or sys.exit('sira bozuk'); pd.to_pickle(z, D/'yuruyus.tmp.pkl'); os.replace(D/'yuruyus.tmp.pkl', y)
-    K = oku(D/'kayit.json', dict(mac={}, yon={})); O, oh = B.getir(); u = yaklasan(z, an); E = B.esle(O, u) if O else {}; P0 = z['P']; z = Y.uygula(z, Y.ekle(E), u.index.values); kilitle(K, z, an, E, P0); C = sonuclar(z['m'], K); gz = gozcu(K, u, an, O, cevrimdisi); ajanlar(K, u, E, an, O, C, gz[1]); yaz(D/'kayit.json', json.dumps(K, ensure_ascii=False)); V = panel(z, K, u, an, hata, O, oh, E, C, gz); print(f"Oranlar: {V['oran']['mac']}/{V['oran']['kayit']} mac eslesti" + (f' | {oh}' if oh else ''), flush=True); print(f"Gozcu: {V['haber']['toplam']} haber, {len(V['haber']['mac'])} macla ilgili, {len(V['haber']['yasak'])} uyari" if V['haber'] else 'Gozcu: haber yok', flush=True); print(f"Tamam: {len(V['mac'])} yaklasan mac, {len(V['kilit'])} kilitli tahmin", flush=True); return V
+    K = oku(D/'kayit.json', dict(mac={}, yon={})); O, oh = B.getir(); u = yaklasan(z, an); E = B.esle(O, u) if O else {}; P0 = z['P']; z = Y.uygula(z, Y.ekle(E), u.index.values); kilitle(K, z, an, E, P0); C = sonuclar(z['m'], K); gz = gozcu(K, u, an, O, cevrimdisi); ajanlar(K, u, E, an, O, C, gz[1]); th = toto(K, z, E, an, O, gz[1], cevrimdisi); yaz(D/'kayit.json', json.dumps(K, ensure_ascii=False)); V = panel(z, K, u, an, hata, O, oh, E, C, gz, th); print(f"Oranlar: {V['oran']['mac']}/{V['oran']['kayit']} mac eslesti" + (f' | {oh}' if oh else ''), flush=True); print(f"Gozcu: {V['haber']['toplam']} haber, {len(V['haber']['mac'])} macla ilgili, {len(V['haber']['yasak'])} uyari" if V['haber'] else 'Gozcu: haber yok', flush=True); print(f"Tamam: {len(V['mac'])} yaklasan mac, {len(V['kilit'])} kilitli tahmin", flush=True); return V
 
 
 if __name__ == '__main__':

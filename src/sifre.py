@@ -7,7 +7,7 @@ from hashlib import pbkdf2_hmac
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 R = Path(__file__).resolve().parent.parent; TUR = 600_000; BAS = b'PUSULA1\n'
-KAYIT = ('kayit.json', 'piyasa.pkl', 'ajan_gecmis.json'); VERI = ('maclar.pkl', 'yuruyus.pkl', 'haber.json')
+KAYIT = ('kayit.json', 'piyasa.pkl', 'ajan_gecmis.json'); VERI = ('maclar.pkl', 'yuruyus.pkl', 'haber.json', 'toto_ek.pkl')
 
 
 def parola():

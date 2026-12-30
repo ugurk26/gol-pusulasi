@@ -2,7 +2,7 @@
 import io, json, unittest, urllib.error
 from datetime import datetime, timedelta, timezone
 import numpy as np, pandas as pd
-import ajan as A, gozcu as H, guncelle as G, motor as M, oran as B, piyasa as Y, sezon as Z
+import ajan as A, gozcu as H, guncelle as G, motor as M, oran as B, piyasa as Y, sezon as Z, toto as TO
 
 AN = datetime(2026, 12, 26, 9, tzinfo=timezone.utc)
 def olay(i, t, d='STATUS_SCHEDULED', b=False, g=(0, 0)):
@@ -132,6 +132,70 @@ class T(unittest.TestCase):
         Q2 = Q.copy(); Q2.loc[Q2.id.isin(['57', '58', '59']), ['lh', 'la']] = 2.; np.testing.assert_allclose(Y.fark(m, L, Q2, np.array([57]))[0], D[0])      # macin kendi ve sonraki oranlari sizmaz
         q = {k: float(v[0]) for k, v in M.ihtimal(M.matris(1.6, 1.1, -.07)).items()}; np.testing.assert_allclose(np.exp(Y.beklenti(q)), [1.6, 1.1], atol=.01); self.assertIsNone(Y.beklenti({'1': .5}))
         with tempfile.TemporaryDirectory() as d: f = pathlib.Path(d)/'p.pkl'; Y.ekle({'1': dict(p=q)}, f); r = Y.ekle({'1': dict(p=q), '2': dict(p=q)}, f); self.assertEqual(sorted(r.id), ['1', '2'])
+
+    def test_toto_sec(self):
+        import itertools
+        g = np.random.default_rng(3); S1 = [(0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)]; bd = lambda P, L: float(np.prod([P[j][list(k)].sum() for j, k in enumerate(L)])); bo = lambda L: int(np.prod([len(k) for k in L]))
+        for n in range(40):      # kesin cozum, butun kuponlari deneyen kaba kuvvetle ayni
+            P = g.dirichlet([2, 1.3, 1.6], 4); en = int(g.choice([1, 2, 6, 12])); ban = {1: {int(g.choice([0, 2]))}} if n % 2 else {}; uy = lambda L: bo(L) <= en and not any(len(L[j]) == 1 and L[j][0] in b for j, b in ban.items())
+            L = TO.sec(P, en, ban); self.assertTrue(uy(L)); self.assertAlmostEqual(bd(P, L), max(bd(P, q) for q in itertools.product(S1, repeat=4) if uy(q)))
+
+    def test_toto_hesap(self):
+        import collections, itertools
+        L = [(0,)]*10 + [(0, 1), (0, 2), (1, 2), (0, 1, 2), (0,)]; S = [0]*9 + [1, 0, 0, 0, 2, 0]; c = collections.Counter(sum(a == b for a, b in zip(q, S)) for q in itertools.product(*L)); self.assertEqual(TO.tutan(L, S), {n: v for n, v in c.items() if n >= 12}); self.assertEqual(TO.tutan([(0,)]*15, [0]*15), {15: 1})
+        np.testing.assert_allclose(TO.dagilim([.5]*3), [.125, .375, .375, .125]); self.assertEqual((TO.yaz_isaret((0, 1, 2)), TO.coz_isaret('02')), ('102', (1, 2)))
+        o = {a + k: v for a, n, p in (('fifteen', 0, 9e6), ('fourteen', 2, 100.5), ('thirteen', 30, 10.), ('twelve', 400, 2.)) for k, v in (('WinCount', n), ('WinPrize', p))}; self.assertEqual(TO.odul_oku(o)['14'], [2, 100.5]); self.assertIsNone(TO.odul_oku({}))
+
+    def _toto(self, kap='2026-12-27T14:00:00'):
+        """Sahte Spor Toto kaynagi: 15 mac, sonuclar sonradan gelir."""
+        A = ['Aston Villa', 'Brentford', 'Chelsea', 'Dortmund', 'Everton', 'Fulham', 'Getafe', 'Hoffenheim', 'Inter', 'Juventus', 'Kayserispor', 'Leverkusen', 'Monaco', 'Napoli', 'Osasuna']; B2 = ['Porto', 'Rizespor', 'Sevilla', 'Twente', 'Udinese', 'Valencia', 'Wolfsburg', 'Zwolle', 'Benfica', 'Angers', 'Cagliari', 'Lazio', 'Mainz', 'Nantes', 'Parma']; D_ = dict(biten=False, odul=False, istek=[], bozuk='')
+        def ac(u, timeout):
+            y = u.full_url; D_['istek'].append(y)
+            if D_['bozuk'] and D_['bozuk'] in y: raise OSError('kapali')
+            if 'GameRound?' in y: o = [dict(id=7, name='9. Hafta', roundCloseDate=kap)]
+            elif 'GetGameMatches' in y: o = [dict(match=dict(homeTeam=dict(name=a), awayTeam=dict(name=b), date='2026-12-27T17:00:00', fullTimeWin=1 if D_['biten'] else None, noterWin=0)) for a, b in zip(A, B2)]
+            else: o = {a + k: 5 for a in ('fifteen', 'fourteen', 'thirteen', 'twelve') for k in ('WinCount', 'WinPrize')} if D_['odul'] else {}
+            return io.BytesIO(json.dumps(dict(object=o)).encode())
+        m = pd.DataFrame(dict(id=[str(i) for i in range(15)], lig='eng.1', tarih=pd.Timestamp('2026-12-27T14:00Z'), ev=A, dep=B2)); P = pd.DataFrame({'1': [.6]*15, 'X': [.25]*15, '2': [.15]*15}); return ac, D_, m, P
+
+    def test_toto_akis(self):
+        import pathlib, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            ac, D_, m, P = self._toto(); K = {}; yok = lambda *a: self.fail('ek lig istenmemeli'); f = lambda t, P=P, E=None, h=None: TO.guncelle(K, m, P, E, t, h, None, ac, pathlib.Path(d)/'ek.pkl', yok); t0 = datetime(2026, 12, 25, 12, tzinfo=timezone.utc); r = lambda: K['toto']['7']
+            self.assertIsNone(f(t0)); self.assertFalse(r()['kesin']); self.assertEqual([r()['kupon'][b]['kolon'] <= n for b, (_, n) in TO.BOY.items()], [True]*3); self.assertEqual(r()['mac'][0]['ky'], 'pusula')
+            f(t0, E={'0': dict(p={'1': .2, 'X': .2, '2': .6})}); self.assertEqual((r()['mac'][0]['ky'], r()['mac'][0]['p'][2]), ('pinnacle', .6))      # Pinnacle varsa o kullanilir
+            h = {'3': [dict(ko='sakat', kesin=True, yeni=True, ta='e')]}; f(t0 + timedelta(hours=26), h=h); self.assertTrue(r()['kesin']); self.assertTrue(all(len(c['s'][3]) > 1 for c in r()['kupon'].values()))      # Gozcu uyarisi: ev sahibi tek basina yazilmaz
+            e = json.dumps(r()); n = len(D_['istek']); f(t0 + timedelta(hours=27), P=P[['2', 'X', '1']].set_axis(['1', 'X', '2'], axis=1)); self.assertEqual(json.dumps(r()), e); self.assertEqual(len(D_['istek']), n + 1)      # kilitli kupon degismez
+            t1 = datetime(2026, 12, 27, 12, tzinfo=timezone.utc); D_['biten'] = True; f(t1); self.assertIsNone(r()['mac'][0]['s'])      # maclar bitmeden sonuc sorulmaz
+            t2 = t1 + timedelta(hours=8); f(t2); self.assertEqual(r()['mac'][0]['s'], 0); self.assertIsNone(r()['odul']); D_['odul'] = True; f(t2); self.assertEqual(r()['odul']['15'], [5, 5.]); n = len(D_['istek']); f(t2); self.assertEqual(len(D_['istek']), n + 1)
+            o = TO.ozet(K, t2); self.assertEqual((o['acik'], len(o['biten'])), ([], 1)); self.assertEqual(o['biten'][0]['bilen']['kucuk'][15], 1); json.dumps(o, allow_nan=False)
+
+    def test_toto_sorun(self):
+        import pathlib, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            ac, D_, m, P = self._toto(); t = datetime(2026, 12, 26, 12, tzinfo=timezone.utc); ek = pathlib.Path(d)/'ek.pkl'; K = {}; TO.guncelle(K, m, P, None, t, ac=ac, ek_dosya=ek); e = json.dumps(K)
+            for b in ('GameRound?', 'GetGameMatches'): D_['bozuk'] = b; K2 = json.loads(e); K2['toto']['7']['kesin'] = False; self.assertTrue(TO.guncelle(K2, m, P, None, t, ac=ac, ek_dosya=ek)); self.assertEqual(K2['toto']['7']['kupon'], json.loads(e)['toto']['7']['kupon'])      # kaynak kapali: eldeki kupon durur
+            D_['bozuk'] = ''; say = []; K = {}; TO.guncelle(K, m.iloc[:0], P, None, t, ac=ac, ek_dosya=ek, ek_al=lambda L, a, x: say.append(len(L))); self.assertEqual(say, [15]); self.assertIsNone(K['toto']['7']['kupon']); self.assertIn('15 maç', K['toto']['7']['neden']); self.assertFalse(K['toto']['7']['kesin'])      # bilgi yok: kupon yok
+            K = {}; TO.guncelle(K, m.iloc[:0], P, None, t - timedelta(days=9), ac=ac, ek_dosya=ek, ek_al=lambda *a: self.fail('uzak listeye istek harcanmaz'))
+            g = dict(p=P, m=m); e = TO.guncelle
+            try: TO.guncelle = lambda *a: (_ for _ in ()).throw(RuntimeError('x')); K = dict(toto={'a': 1}); self.assertIn('çalışamadı', G.toto(K, dict(m=m, P=P), {}, t, None)); self.assertEqual(K, dict(toto={'a': 1}))      # ana yenileme durmaz
+            finally: TO.guncelle = e
+
+    def test_toto_ek(self):
+        a = lambda *h: dict(links=[dict(href=x) for x in h]); self.assertEqual([TO.lig_kodu(x) for x in (a('https://e/match/1', 'https://e/team-stats/_/gameId/4/league/bel.1'), a('https://e/league/uefa.europa.conf?x=1'), a('https://e/league/../x'), a(), {})], ['bel.1', 'uefa.europa.conf', None, None, None])
+        T0 = [f'Takim{c}{c}{c}' for c in 'ABCDEFGH']; an = datetime(2026, 12, 25, 12, tzinfo=timezone.utc); ist = []
+        def olay2(i, t, e, d, b): return dict(id=i, date=t, season=dict(year=2026, slug='x'), links=[dict(href='https://e/gameId/1/league/bel.1')], status=dict(type=dict(name='STATUS_FULL_TIME' if b else 'STATUS_SCHEDULED', completed=b)), competitions=[dict(competitors=[dict(homeAway=k, team=dict(id=n, displayName=n), score='1', statistics=[]) for k, n in (('home', e), ('away', d))])])
+        def ac(u, timeout):
+            l, g = u.full_url.split('soccer/')[1].split('/')[0], u.full_url.split('dates=')[1].split('&')[0]; ist.append((l, g)); self.assertIn(l, ('all', 'bel.1'))
+            E = [olay2('99', '2026-12-26T14:00Z', 'Takim' + 'A'*3, 'Takim' + 'B'*3, False)] if l == 'all' else [olay2(g + str(k), f'{g[:4]}-{g[4:]}-{3 + 2*k:02d}T14:00Z', T0[2*k], T0[2*k + 1], True) for k in range(4) if g < '202612'] + ([olay2('99', '2026-12-26T14:00Z', T0[0], T0[1], False)] if g == '202612' else [])
+            return io.BytesIO(json.dumps(dict(events=E)).encode())
+        L = [dict(e=T0[0], d=T0[1], t='2026-12-26T17:00:00+03:00')]; y = TO.ek_getir(L, an, None, ac, 0, enc=6); self.assertEqual(len(ist), 6); self.assertIn(('bel.1', '202612'), ist)      # sinir doldu: once yeni aylar
+        ist.clear(); y = TO.ek_getir(L, an, y, ac, 0); ay = [g for l, g in ist if l == 'bel.1']; self.assertIn('202510', ay); self.assertNotIn('202610', ay); self.assertGreaterEqual(y.tarih.dt.strftime('%Y%m').nunique(), 15)      # eksik aylar tamamlandi, eldekiler yeniden istenmedi
+        p = TO.ek_ihtimal(L, y, an); self.assertEqual(list(p), [0]); self.assertAlmostEqual(sum(p[0]), 1, 6)
+
+    def test_toto_esle(self):
+        m = pd.DataFrame(dict(tarih=pd.Timestamp('2026-12-27T14:00Z'), ev=['Manchester City', 'Manchester United', 'Fatih Karagümrük'], dep=['Everton', 'Fulham', 'Beşiktaş'])); x = lambda e, d, t='2026-12-27T17:00:00+03:00': dict(e=e, d=d, t=t)
+        self.assertEqual(TO.esle([x('Manchester United', 'Fulham'), x('Mısırlı.com.tr Fatih Karagümrük', 'Beşiktaş'), x('Fulham', 'Manchester United'), x('Manchester City', 'Everton', '2027-01-03T17:00:00+03:00')], m), [1, 2, None, None])
 
     def test_yedek(self):
         import tempfile, pathlib
